@@ -9,6 +9,7 @@ export class HttpError extends Error {
 export function assertOrigin(request:Request) {
   const origin=request.headers.get("origin");
   const allowed=new Set([new URL(salon.url).origin]);
+  if(process.env.VERCEL_PROJECT_PRODUCTION_URL) allowed.add("https://"+process.env.VERCEL_PROJECT_PRODUCTION_URL);
   if(process.env.VERCEL_URL) allowed.add("https://"+process.env.VERCEL_URL);
   if(!origin||!allowed.has(origin)) throw new HttpError(403,"Invalid request origin.");
 }

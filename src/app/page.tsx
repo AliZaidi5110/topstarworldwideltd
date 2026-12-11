@@ -7,7 +7,7 @@ import { hairGallery, money, photos, salon } from "@/lib/salon";
 import { absolute, metadata as pageMetadata } from "@/lib/seo";
 import { storeSettings } from "@/server/settings";
 import { services, products, content } from "@/server/catalogue";
-export async function generateMetadata() { const {seo}=await storeSettings(); return pageMetadata(seo?.title??"Top Star Hair and Beauty Salon",seo?.description??"Explore hair, colour and beauty appointments at Top Star. Book a salon visit or shop haircare online.","/"); }
+export async function generateMetadata() { const {seo}=await storeSettings(); return pageMetadata(seo?.title??"Top Star Beauty Studio",seo?.description??"Explore hair, colour and beauty appointments at Top Star. Book a salon visit or shop haircare online.","/"); }
 export default async function Home() {
   const [menu, shop, copy, {business,banner}] = await Promise.all([services(),products(),content(),storeSettings()]);
   return <>

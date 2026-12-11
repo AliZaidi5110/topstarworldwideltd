@@ -1,5 +1,5 @@
 export const salon = {
-  name: "Top Star Hair and Beauty Salon",
+  name: "Top Star Beauty Studio",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   address: process.env.SALON_ADDRESS,
   city: process.env.SALON_CITY,

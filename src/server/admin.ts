@@ -28,11 +28,12 @@ const image=z.string().max(600).refine(value=>{
   return url.protocol==="https:"&&!url.port&&!url.username&&!url.password&&((url.hostname==="images.unsplash.com"&&url.pathname.startsWith("/photo-"))||url.hostname===process.env.SALON_IMAGE_HOST);
  }catch{return false;}
 });
+const productImage=z.string().max(600).refine(value=>image.safeParse(value).success || /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/product-images\/picture-[a-zA-Z0-9]+\.(?:jpg|png|webp)$/.test(value));
 const cents=z.number().int().min(0).max(1_000_000);
 const span=z.object({startsAt:z.iso.datetime(),endsAt:z.iso.datetime()}).refine(value=>Date.parse(value.startsAt)<Date.parse(value.endsAt));
 const service=z.object({slug,name:text,description:z.string().trim().min(8).max(2500),image,category:text,duration:z.number().int().min(15).max(480),price:cents,active:z.boolean(),staffIds:z.array(id).max(50)});
 const variant=z.object({sku:text,name:text,price:cents.min(1),stock:z.number().int().min(0).max(100000),lowStock:z.number().int().min(0).max(100000),active:z.boolean().default(true)});
-const product=z.object({slug,name:text,description:z.string().trim().min(8).max(2500),images:z.array(image).min(1).max(8),category:text,active:z.boolean(),variants:z.array(variant).min(1).max(20).refine(items=>new Set(items.map(item=>item.sku)).size===items.length)});
+const product=z.object({slug,name:text,description:z.string().trim().min(8).max(2500),images:z.array(productImage).min(1).max(8),category:text,categoryId:id.optional(),active:z.boolean(),variants:z.array(variant).min(1).max(20).refine(items=>new Set(items.map(item=>item.sku)).size===items.length)});
 const staff=z.object({slug,name:text,bio:z.string().trim().max(2000),image:image.nullish(),active:z.boolean(),loginEmail:z.email().optional(),loginPassword:z.string().min(12).max(128).optional(),hours:z.array(z.object({weekday:z.number().int().min(1).max(7),startMinute:z.number().int().min(0).max(1439),endMinute:z.number().int().min(1).max(1440)}).refine(row=>row.startMinute<row.endMinute)).max(35),exceptions:z.array(span.safeExtend({reason:z.string().max(200).optional()})).max(100)});
 const content=z.discriminatedUnion("kind",[
  z.object({kind:z.literal("post"),slug,title:text,body:z.string().min(10).max(12000),published:z.boolean()}),
@@ -40,7 +41,7 @@ const content=z.discriminatedUnion("kind",[
  z.object({kind:z.literal("gallery"),image,beforeImage:image.nullish(),alt:text,published:z.boolean()}),
 ]);
 export async function adminMutation(area:Area,actor:Admin,input:unknown){
- const {action,recordId,data}=z.object({action:z.enum(["save","archive","manual","block","complete","cancel","reschedule","note"]),recordId:id.optional(),data:z.unknown()}).parse(input);
+ const {action,recordId,data}=z.object({action:z.enum(["save","archive","manual","block","complete","cancel","reschedule","note","category"]),recordId:id.optional(),data:z.unknown()}).parse(input);
  const client=db();
  if(area==="appointments"){
   if(action==="manual"){
@@ -82,11 +83,20 @@ export async function adminMutation(area:Area,actor:Admin,input:unknown){
   }
  }
  if(area==="products"){
+  if(action==="category"){
+   const {name}=z.object({name:text}).parse(data);
+   const existing=await client.productCategory.findFirst({where:{name:{equals:name,mode:"insensitive"}}});
+   if(existing&&existing.id!==recordId)throw new HttpError(409,"A category with this name already exists.");
+   if(recordId)await client.productCategory.update({where:{id:recordId},data:{name}});
+   else await client.productCategory.create({data:{name}});
+   return;
+  }
   if(action==="archive"&&recordId){await client.product.update({where:{id:recordId},data:{active:false}});return;}
   if(action==="save"){
-   const {category,variants,...fields}=product.parse(data);
+   const {category,categoryId,variants,...fields}=product.parse(data);
    await client.$transaction(async tx=>{
-    const group=await tx.productCategory.upsert({where:{name:category},create:{name:category},update:{}});
+    const group=categoryId ? await tx.productCategory.findUnique({where:{id:categoryId}}) : await tx.productCategory.upsert({where:{name:category},create:{name:category},update:{}});
+    if(!group)throw new HttpError(409,"This category is no longer available. Refresh the page and select a category.");
     const values={...fields,categoryId:group.id};
     const item=recordId?await tx.product.update({where:{id:recordId},data:values}):await tx.product.create({data:values});
     for(const entry of variants.sort((a,b)=>a.sku.localeCompare(b.sku))){

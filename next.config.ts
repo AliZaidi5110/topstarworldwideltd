@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], remotePatterns: [
+    { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/product-images/**" },
     { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
     ...(process.env.SALON_IMAGE_HOST ? [{protocol:"https" as const,hostname:process.env.SALON_IMAGE_HOST,pathname:"/**"}] : []),
   ] },
