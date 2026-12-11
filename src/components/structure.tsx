@@ -16,7 +16,7 @@ export function EditorialImage({src,alt,hero=false}: {src:string;alt:string;hero
 }
 const links = [["Services","/services"],["Shop","/shop"],["Gallery","/gallery"],["About","/about"],["Journal","/blog"],["Contact","/contact"]];
 export function Header() {
-  return <header className="site-header sticky top-0 z-20 border-b border-black/10 bg-paper"><div className="wrap flex min-h-16 items-center justify-between gap-2 sm:min-h-18"><Link href="/" className="brand shrink-0 text-2xl">Top Star <span className="sr-only">Beauty Studio</span></Link><div className="flex items-center gap-2 min-[76rem]:contents"><MainNavigation/><Link href="/cart" className="inline-flex min-h-11 items-center px-2 text-sm">Bag</Link></div></div></header>;
+  return <header className="site-header sticky top-0 z-20 border-b border-black/10 bg-paper"><div className="wrap flex min-h-16 items-center justify-between gap-2 sm:min-h-18"><Link href="/" className="brand min-w-0 text-lg leading-tight sm:text-xl">{salon.name}</Link><div className="flex items-center gap-2 min-[76rem]:contents"><MainNavigation/><Link href="/cart" className="inline-flex min-h-11 items-center px-2 text-sm">Bag</Link></div></div></header>;
 }
 export async function Footer() {
  const {business}=await storeSettings();
