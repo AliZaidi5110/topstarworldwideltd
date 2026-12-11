@@ -1,1 +1,9 @@
-{"crons":[{"path":"/api/cron/email","schedule":"0 8 * * *"}]}
+{
+  "crons": [
+    {
+      "path": "/api/cron/email",
+      "schedule": "0 8 * * *"
+    }
+  ],
+  "buildCommand": "node scripts/vercel-build.mjs"
+}
