@@ -6,7 +6,6 @@ import { rateLimit } from "@/server/http";
 import { verifyPassword } from "@/server/password";
 import type { Role } from "@prisma/client";
 declare module "next-auth" { interface User { role?: Role } }
-declare module "next-auth/jwt" { interface JWT { role?: Role } }
 export const { handlers,auth,signIn,signOut }=NextAuth({
   pages:{signIn:"/sign-in"},
   session:{strategy:"jwt",maxAge:60*60*12},
