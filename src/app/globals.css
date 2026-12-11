@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "../lib/navigation.css";
+@theme { --color-paper:#fcf8f2; --color-ink:#27211d; --color-moss:#334538; --color-rosewater:#efded8; --radius-card:1rem; --shadow-card:0 12px 36px #30241b12; }
+:root { color-scheme: light; }
+body { margin:0; background:var(--color-paper); color:var(--color-ink); font-family:var(--font-body),system-ui,sans-serif; }
+h1,h2,h3,.brand { font-family:var(--font-heading),Georgia,serif; font-weight:500; line-height:1.05; }
+h1 { font-size:clamp(2.5rem,7vw,6rem); letter-spacing:-.045em; overflow-wrap:break-word; }
+h2 { font-size:clamp(2rem,4vw,3.4rem); letter-spacing:-.035em; }
+p { line-height:1.65; }
+a,button,input,textarea,select { outline-offset:5px; }
+:focus-visible { outline:3px solid #8b4d3d; }
+section[id],main[id] { scroll-margin-top:6rem; }
+label { display:grid; gap:.35rem; }
+input,textarea,select { border:1px solid #8b7c73; border-radius:.5rem; padding:.65rem .8rem; background:white; color:var(--color-ink); min-width:0; }
+input[type=checkbox] { accent-color:#334538; }
+button { cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+.wrap { width:min(100% - clamp(1.5rem, 5vw, 2.5rem), 76rem); margin-inline:auto; }
+.salon-hero-copy { padding:clamp(2.5rem, 7vw, 5rem) clamp(1rem, 5vw, 3rem); }
+.salon-hero-photo { aspect-ratio:4/3; }
+@media(min-width:64rem) {
+  .salon-hero-copy { padding-left:max(2rem, calc((100vw - 76rem)/2)); }
+  .salon-hero-photo { aspect-ratio:auto; }
+}
+.stack { display:grid; gap:1rem; }
+.eyebrow { text-transform:uppercase; letter-spacing:.19em; font-size:.72rem; font-weight:700; }
+.under { text-decoration:underline; text-underline-offset:.3em; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }

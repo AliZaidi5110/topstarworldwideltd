@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="wrap min-h-80 py-20" role="status"><span className="sr-only">Loading</span><div aria-hidden="true" className="h-20 rounded-card bg-rosewater motion-safe:animate-pulse" /></div>; }

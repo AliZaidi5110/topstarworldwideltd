@@ -1,0 +1,305 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+enum BookingStatus {
+  HELD
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  BLOCKED
+}
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  READY
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+enum Fulfilment {
+  SHIPPING
+  PICKUP
+}
+enum LeadKind {
+  CONTACT
+  NEWSLETTER
+  BOOKING_DROPOFF
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String?
+  passwordHash String
+  role Role @default(CUSTOMER)
+  customer Customer?
+  staff Staff?
+  createdAt DateTime @default(now())
+}
+model Customer {
+  id String @id @default(cuid())
+  userId String? @unique
+  user User? @relation(fields:[userId],references:[id])
+  email String @unique
+  name String?
+  phone String?
+  source String @default("website")
+  consentAt DateTime?
+  createdAt DateTime @default(now())
+  appointments Appointment[]
+  orders Order[]
+  notes CustomerNote[]
+  tags Tag[]
+  activities Activity[]
+  leads Lead[]
+}
+model CustomerNote {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id])
+  body String
+  authorId String
+  createdAt DateTime @default(now())
+}
+model Tag {
+  id String @id @default(cuid())
+  name String @unique
+  customers Customer[]
+}
+model Activity {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id])
+  kind String
+  detail String?
+  createdAt DateTime @default(now())
+  @@index([customerId,createdAt])
+}
+model Staff {
+  id String @id @default(cuid())
+  userId String? @unique
+  user User? @relation(fields:[userId],references:[id])
+  slug String @unique
+  name String
+  bio String
+  image String?
+  active Boolean @default(true)
+  services StaffService[]
+  hours WorkingHours[]
+  exceptions StaffException[]
+  appointments Appointment[]
+}
+model WorkingHours {
+  id String @id @default(cuid())
+  staffId String
+  staff Staff @relation(fields:[staffId],references:[id],onDelete:Cascade)
+  weekday Int
+  startMinute Int
+  endMinute Int
+  @@index([staffId,weekday])
+}
+model StaffException {
+  id String @id @default(cuid())
+  staffId String
+  staff Staff @relation(fields:[staffId],references:[id],onDelete:Cascade)
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  reason String?
+  @@index([staffId,startsAt])
+}
+model ServiceCategory {
+  id String @id @default(cuid())
+  name String @unique
+  services Service[]
+}
+model Service {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  description String
+  image String
+  duration Int
+  price Int
+  active Boolean @default(true)
+  categoryId String
+  category ServiceCategory @relation(fields:[categoryId],references:[id])
+  staff StaffService[]
+  appointments AppointmentService[]
+}
+model StaffService {
+  staffId String
+  serviceId String
+  staff Staff @relation(fields:[staffId],references:[id],onDelete:Cascade)
+  service Service @relation(fields:[serviceId],references:[id],onDelete:Cascade)
+  @@id([staffId,serviceId])
+}
+model Appointment {
+  id String @id @default(cuid())
+  staffId String
+  staff Staff @relation(fields:[staffId],references:[id])
+  customerId String?
+  customer Customer? @relation(fields:[customerId],references:[id])
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  status BookingStatus @default(CONFIRMED)
+  total Int @default(0)
+  currency String
+  deposit Int @default(0)
+  holdUntil DateTime? @db.Timestamptz(3)
+  stripeSession String? @unique
+  reminderSentAt DateTime?
+  notes String?
+  createdAt DateTime @default(now())
+  services AppointmentService[]
+  payments Payment[]
+  @@index([staffId,startsAt])
+  @@index([status,startsAt])
+  @@index([customerId,startsAt])
+}
+model AppointmentService {
+  appointmentId String
+  serviceId String
+  appointment Appointment @relation(fields:[appointmentId],references:[id])
+  service Service @relation(fields:[serviceId],references:[id])
+  name String
+  duration Int
+  price Int
+  @@id([appointmentId,serviceId])
+}
+model ProductCategory {
+  id String @id @default(cuid())
+  name String @unique
+  products Product[]
+}
+model Product {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  description String
+  images String[]
+  active Boolean @default(true)
+  categoryId String
+  category ProductCategory @relation(fields:[categoryId],references:[id])
+  variants Variant[]
+}
+model Variant {
+  id String @id @default(cuid())
+  sku String @unique
+  name String
+  price Int
+  stock Int
+  reserved Int @default(0)
+  lowStock Int @default(5)
+  active Boolean @default(true)
+  productId String
+  product Product @relation(fields:[productId],references:[id])
+  orderItems OrderItem[]
+}
+model Order {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id])
+  status OrderStatus @default(PENDING)
+  fulfilment Fulfilment
+  shippingAddress Json?
+  shippingFee Int @default(0)
+  total Int
+  currency String
+  notes String?
+  refundNote String?
+  stripeSession String? @unique
+  createdAt DateTime @default(now())
+  items OrderItem[]
+  payments Payment[]
+  @@index([status,createdAt])
+  @@index([customerId,createdAt])
+}
+model OrderItem {
+  orderId String
+  variantId String
+  order Order @relation(fields:[orderId],references:[id])
+  variant Variant @relation(fields:[variantId],references:[id])
+  name String
+  price Int
+  quantity Int
+  @@id([orderId,variantId])
+}
+model Payment {
+  id String @id @default(cuid())
+  stripePaymentId String @unique
+  amount Int
+  currency String
+  orderId String?
+  order Order? @relation(fields:[orderId],references:[id])
+  appointmentId String?
+  appointment Appointment? @relation(fields:[appointmentId],references:[id])
+  createdAt DateTime @default(now())
+}
+model WebhookEvent {
+  id String @id
+  type String
+  createdAt DateTime @default(now())
+}
+model Lead {
+  id String @id @default(cuid())
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id])
+  kind LeadKind
+  message String?
+  createdAt DateTime @default(now())
+  @@index([customerId,createdAt])
+}
+model EmailJob {
+  id String @id @default(cuid())
+  key String @unique
+  recipient String
+  subject String
+  body String
+  sendAt DateTime @default(now())
+  sentAt DateTime?
+  cancelledAt DateTime?
+  lockedUntil DateTime?
+  attempts Int @default(0)
+  @@index([sentAt,sendAt])
+}
+model Post {
+  id String @id @default(cuid())
+  slug String @unique
+  title String
+  body String
+  publishedAt DateTime?
+  updatedAt DateTime @updatedAt
+}
+model Testimonial {
+  id String @id @default(cuid())
+  name String
+  quote String
+  published Boolean @default(false)
+}
+model GalleryImage {
+  id String @id @default(cuid())
+  image String
+  beforeImage String?
+  alt String
+  published Boolean @default(false)
+}
+model Setting {
+  key String @id
+  value Json
+}
+model RateBucket {
+  key String @id
+  count Int
+  resetAt DateTime
+}

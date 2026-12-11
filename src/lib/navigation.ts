@@ -1,0 +1,35 @@
+type Item = readonly [label: string, url: string];
+const topic = (slug: string) => "/topics/" + slug;
+export const navigation: readonly {name:string; items:readonly Item[]}[] = [
+ {name:"Home",items:[["Welcome","/#welcome"],["Featured Services","/#featured-services"],["Special Offers",topic("special-offers")]]},
+ {name:"Book Appointment",items:[["Haircut & Styling","/book?service=cut-and-finish"],["Hair Colouring","/book?service=bespoke-colour"],["Hair Treatments","/book?service=deep-conditioning"],["Bridal & Event Styling","/book?service=occasion-styling"],["Select Stylist","/book"],["Online Booking","/book"]]},
+ {name:"Services",items:[["Women's Hair Services",topic("womens-hair")],["Men's Hair Services",topic("mens-hair")],["Children's Hair Services",topic("childrens-hair")],["Beauty Treatments","/services/gel-manicure"],["Packages & Memberships",topic("packages-memberships")]]},
+ {name:"Shop",items:[["Hair Care Products","/shop"],["Shampoos & Conditioners","/shop?category=Cleansing"],["Hair Styling Products","/shop?category=Styling"],["Hair Treatment Products","/shop?category=Treatments"],["Beauty & Skincare",topic("beauty-skincare")],["Gift Cards",topic("gift-cards")],["New Arrivals",topic("new-arrivals")],["Best Sellers",topic("best-sellers")]]},
+ {name:"Promotions",items:[["Discounts",topic("discounts")],["Bundle Deals",topic("bundle-deals")],["Loyalty Rewards",topic("loyalty-rewards")],["Referral Programme",topic("referral-programme")]]},
+ {name:"About Us",items:[["Our Story","/about"],["Our Team","/about#our-team"],["Gallery","/gallery"],["Testimonials","/#testimonials"]]},
+ {name:"Blog & Beauty Tips",items:[["Hair Care Advice","/blog"],["Styling Trends",topic("styling-trends")],["Product Reviews",topic("product-reviews")],["Beauty Articles",topic("beauty-articles")]]},
+ {name:"Contact",items:[["Contact Us","/contact"],["Location & Directions","/contact#salon-details"],["Opening Hours","/contact#salon-details"],["FAQs",topic("faqs")]]},
+ {name:"My Account",items:[["Login / Register","/sign-in"],["My Appointments","/account#appointments"],["My Orders","/account#orders"],["Wishlist",topic("wishlist")],["Loyalty Points",topic("loyalty-points")],["Profile Settings",topic("profile-settings")]]},
+];
+export const topics: Record<string,{ title:string; text:string; link:Item }> = {
+ "special-offers":{title:"Special Offers",text:"There are no published offers at the moment. Contact the salon to ask about upcoming promotions.",link:["Contact the salon","/contact"]},
+ "womens-hair":{title:"Women's Hair Services",text:"Explore cuts, styling, colour and conditioning. Discuss your texture, preferred finish and maintenance routine with your stylist.",link:["Explore hair services","/services"]},
+ "mens-hair":{title:"Men's Hair Services",text:"Ask the salon about appointments for your preferred cut, style or hair texture.",link:["Ask about availability","/contact"]},
+ "childrens-hair":{title:"Children's Hair Services",text:"Contact the salon for age requirements, availability and guidance before arranging a child's appointment.",link:["Ask about availability","/contact"]},
+ "packages-memberships":{title:"Packages & Memberships",text:"Packages and memberships are awaiting confirmation from the salon.",link:["Explore individual services","/services"]},
+ "beauty-skincare":{title:"Beauty & Skincare",text:"Beauty and skincare products are awaiting catalogue confirmation.",link:["Browse the shop","/shop"]},
+ "gift-cards":{title:"Gift Cards",text:"Online gift cards are currently unavailable. Contact the salon to ask about gifting an appointment.",link:["Contact the salon","/contact"]},
+ "new-arrivals":{title:"New Arrivals",text:"New arrivals will be featured here once the salon confirms its latest stock.",link:["Browse the shop","/shop"]},
+ "best-sellers":{title:"Best Sellers",text:"Sales rankings are currently unavailable. Browse the current hair care range for styling and conditioning products.",link:["Browse the shop","/shop"]},
+ "discounts":{title:"Discounts",text:"There are no published discounts at the moment.",link:["See special offers",topic("special-offers")]},
+ "bundle-deals":{title:"Bundle Deals",text:"There are no published bundles at the moment.",link:["See special offers",topic("special-offers")]},
+ "loyalty-rewards":{title:"Loyalty Rewards",text:"The loyalty programme is awaiting launch details from the salon.",link:["Contact the salon","/contact"]},
+ "referral-programme":{title:"Referral Programme",text:"The referral programme is awaiting launch details from the salon.",link:["Contact the salon","/contact"]},
+ "styling-trends":{title:"Styling Trends",text:"Explore styling inspiration for braids, natural curls and locs in the gallery.",link:["Explore the gallery","/gallery"]},
+ "product-reviews":{title:"Product Reviews",text:"Product reviews will appear when published. The shop lists product descriptions and prices.",link:["Browse the shop","/shop"]},
+ "beauty-articles":{title:"Beauty Articles",text:"Read the salon journal for hair care and styling advice.",link:["Read the journal","/blog"]},
+ "faqs":{title:"FAQs",text:"For appointment availability, check the booking calendar. For patch tests, visit preparation or a specific request, contact the salon.",link:["Contact the salon","/contact"]},
+ "wishlist":{title:"Wishlist",text:"Saved product wishlists are currently unavailable.",link:["Browse the shop","/shop"]},
+ "loyalty-points":{title:"Loyalty Points",text:"Online points balances will become available when the loyalty programme launches.",link:["About loyalty rewards",topic("loyalty-rewards")]},
+ "profile-settings":{title:"Profile Settings",text:"Sign in to view your appointments, orders and email preferences. Contact the salon to request other profile changes.",link:["Go to my account","/account"]},
+};
