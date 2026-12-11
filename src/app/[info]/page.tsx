@@ -4,7 +4,7 @@ import { Breadcrumbs, EditorialImage, PageIntro } from "@/components/structure";
 import { LeadForm } from "@/components/forms";
 import { Consent } from "@/components/consent";
 import { Button } from "@/components/ui/button";
-import { photos, salon } from "@/lib/salon";
+import { salon } from "@/lib/salon";
 import { metadata as pageMetadata } from "@/lib/seo";
 import { storeSettings } from "@/server/settings";
 import { gallery, stylists } from "@/server/catalogue";
@@ -25,7 +25,7 @@ export default async function Info({params}:Props) {
  const {business,policy}=await storeSettings();
  const [title,description]=pages[info as keyof typeof pages];
  return <div className="wrap py-14"><Breadcrumbs items={[{name:title,path:"/"+info}]}/><PageIntro title={title} description={description}/>
-  {info==="about" && <><section className="grid items-center gap-8 md:grid-cols-2"><div className="relative min-h-80 overflow-hidden rounded-card"><EditorialImage src={photos.beauty} alt="Salon styling space inspiration"/></div><div><h2>Time for you</h2><p className="my-5">We start with a conversation about what you want, how you care for your hair and what fits your routine. From a regular trim to an occasion style, we agree the plan with you before we begin.</p><Button asChild><Link href="/book">Book an appointment</Link></Button></div></section><Team/></>}
+  {info==="about" && <><section className="grid items-center gap-8 md:grid-cols-2"><div className="relative aspect-[4/3] overflow-hidden rounded-card"><EditorialImage src="/salon-images/top-star-storefront.webp" alt="Top Star storefront with its illuminated sign and pink shutters"/></div><div><h2>Time for you</h2><p className="my-5">We start with a conversation about what you want, how you care for your hair and what fits your routine. From a regular trim to an occasion style, we agree the plan with you before we begin.</p><Button asChild><Link href="/book">Book an appointment</Link></Button></div></section><Team/></>}
   {info==="gallery" && <Gallery/>}
   {info==="contact" && <div className="grid gap-10 md:grid-cols-2"><section><h2 className="mb-5">Send a message</h2><LeadForm kind="CONTACT"/></section><section id="salon-details"><h2>Visit the salon</h2><div className="mt-4 stack">{business.address&&<address className="not-italic">{business.address}</address>}{business.hours&&<p>{business.hours}</p>}{business.phone&&<a className="under" href={"tel:"+business.phone}>{business.phone}</a>}{business.email&&<a className="under" href={"mailto:"+business.email}>{business.email}</a>}{business.map&&<a className="under" href={business.map}>Directions on Google Maps</a>}{business.googleBusiness&&<a className="under" href={business.googleBusiness}>Google Business Profile</a>}{salon.mapEmbed&&<iframe title="Map showing Top Star salon" src={salon.mapEmbed} loading="lazy" className="h-64 w-full rounded-card" referrerPolicy="no-referrer"/>}</div></section></div>}
   {info==="privacy" && <section className="stack max-w-2xl"><h2>Booking and order information</h2><p>We use contact details to respond to enquiries, manage appointments and fulfil orders. Our payment provider processes card details. We use separate consent for salon marketing.</p><h2>Your choices</h2><p>Contact the salon to request access, ask us to correct information or withdraw marketing consent.</p><Link className="under" href="/contact">Contact Top Star</Link></section>}
