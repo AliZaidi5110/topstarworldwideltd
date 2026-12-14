@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { deliverDueEmail } from "./notifications";
 import { DateTime } from "luxon";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -59,7 +61,7 @@ export async function createBooking(input:z.infer<typeof bookingInput>,options:{
  if(!input.staffId) throw new HttpError(422,"Choose an appointment slot.");
  const deposit=options.manual?0:(await storeSettings()).policy.deposit;
  if(deposit>0&&!process.env.STRIPE_SECRET_KEY)throw new HttpError(503,"Online deposits are currently unavailable.");
- return db().$transaction(async tx=>{
+ const appointment=await db().$transaction(async tx=>{
    await lockStaff(tx,input.staffId!);
    const {items,duration,slots}=await availability(tx,input,undefined,options.manual);
    if(!slots.some(slot=>slot.start===input.start&&slot.staffId===input.staffId)) throw new HttpError(409,"That slot is no longer available.");
@@ -71,8 +73,31 @@ export async function createBooking(input:z.infer<typeof bookingInput>,options:{
    const appointment=await tx.appointment.create({data:{customerId:customer.id,staffId:input.staffId!,startsAt,endsAt,total,currency:salon.currency,notes:input.notes,deposit:amount,status:amount?"HELD":"CONFIRMED",holdUntil:amount?new Date(Date.now()+45*minute):null,services:{create:items.map(item=>({serviceId:item.id,name:item.name,duration:item.duration,price:item.price}))}},include:{customer:true}});
    await tx.activity.create({data:{customerId:customer.id,kind:amount?"BOOKING_HELD":"BOOKING_CONFIRMED",detail:appointment.id}});
    if(!amount) await queueConfirmation(tx,appointment);
+   const when=DateTime.fromJSDate(startsAt,{zone:salon.timezone}).toFormat("cccc d LLLL yyyy, HH:mm ZZZZ");
+   await tx.emailJob.create({data:{
+     key:`booking:${appointment.id}:studio`,
+     recipient:"topstarworldwide01@gmail.com",
+     subject:amount?"New Top Star booking request":"New Top Star booking",
+     body:[
+       `Reference: ${appointment.id}`,
+       `Status: ${amount?"Awaiting deposit":"Confirmed"}`,
+       `Appointment: ${when}`,
+       `Services: ${items.map(item=>item.name).join(", ")}`,
+       `Customer: ${input.name}`,
+       `Email: ${input.email}`,
+       `Phone: ${input.phone}`,
+     ].join("\n"),
+   }});
    return appointment;
  });
+ after(async()=>{
+   try{
+     await deliverDueEmail(`booking:${appointment.id}:studio`);
+   }catch{
+     console.error("Unable to process the queued studio booking email");
+   }
+ });
+ return appointment;
 }
 export async function changeBooking(id:string,actor:{role:string;customer?:{id:string}|null;staff?:{id:string}|null},change:{action:"cancel"|"reschedule";date?:string;start?:string;staffId?:string}) {
  const {policy}=await storeSettings();
