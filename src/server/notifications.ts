@@ -6,9 +6,10 @@ export async function deliverEmail(input:{key:string;recipient:string;subject:st
  const result=await client.emails.send({from:process.env.EMAIL_FROM,to:input.recipient,subject:input.subject,text:input.body},{idempotencyKey:input.key});
  if(result.error)throw new Error("Email provider rejected the message");
 }
-export async function deliverDueEmail(){
+export async function deliverDueEmail(key?:string){
+ if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM)return 0;
  const now=new Date();
- const jobs=await db().emailJob.findMany({where:{sentAt:null,cancelledAt:null,sendAt:{lte:now},attempts:{lt:12},OR:[{lockedUntil:null},{lockedUntil:{lt:now}}]},orderBy:{sendAt:"asc"},take:40});
+ const jobs=await db().emailJob.findMany({where:{key,sentAt:null,cancelledAt:null,sendAt:{lte:now},attempts:{lt:12},OR:[{lockedUntil:null},{lockedUntil:{lt:now}}]},orderBy:{sendAt:"asc"},take:40});
  let sent=0;
  for(const job of jobs){
   const lock=new Date(Date.now()+120000);
