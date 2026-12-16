@@ -1,11 +1,14 @@
 "use client";
 import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "./ui/button";
 export function AccountForm({mode,url,token}:{mode:"sign-in"|"register"|"activate";url?:string;token?:string}){
  const {register,handleSubmit,formState:{isSubmitting}}=useForm<{name:string;email:string;password:string}>();
  const [status,setStatus]=useState("");
+ const [showPassword,setShowPassword]=useState(false);
+ const passwordId=useId();
  return <form className="stack max-w-md" onSubmit={handleSubmit(async fields=>{
   setStatus("");
   try{
@@ -19,7 +22,15 @@ export function AccountForm({mode,url,token}:{mode:"sign-in"|"register"|"activat
    if(mode==="activate")window.location.assign("/sign-in");
    else setStatus("If your address can be registered, we’ll email you a confirmation link.");
   }catch(error){setStatus(error instanceof Error?error.message:"Please try again.");}
- })}>{mode==="activate"?<label>Your name<input required autoComplete="name" {...register("name")}/></label>:<label>Email address<input required type="email" autoComplete="email" {...register("email")}/></label>}{mode!=="register"&&<label>Password<input required minLength={10} maxLength={128} type="password" autoComplete={mode==="activate"?"new-password":"current-password"} {...register("password")}/></label>}<Button disabled={isSubmitting}>{mode==="sign-in"?"Sign in":mode==="activate"?"Create account":"Send confirmation link"}</Button><p role="status">{status}</p></form>;
+ })}>{mode==="activate"?<label>Your name<input required autoComplete="name" {...register("name")}/></label>:<label>Email address<input required type="email" autoComplete="email" {...register("email")}/></label>}{mode!=="register"&&<div className="grid gap-1">
+  <label htmlFor={passwordId}>Password</label>
+  <div className="relative">
+    <input id={passwordId} className="w-full !pr-12" required minLength={10} maxLength={128} type={showPassword ? "text" : "password"} autoComplete={mode==="activate"?"new-password":"current-password"} {...register("password")} />
+    <button type="button" className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-md text-ink hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-[-3px]" aria-controls={passwordId} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(visible => !visible)}>
+      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+    </button>
+  </div>
+ </div>}<Button disabled={isSubmitting}>{mode==="sign-in"?"Sign in":mode==="activate"?"Create account":"Send confirmation link"}</Button><p role="status">{status}</p></form>;
 }
 export function CancelBooking({id}:{id:string}){
  const [status,setStatus]=useState("");
