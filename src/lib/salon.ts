@@ -43,7 +43,76 @@ export const articles = [
 ];
 
 export const hairGallery = [
-  { id: "braiding", image: "/salon-images/braiding-detail.jpg", alt: "A stylist hand-braiding neatly parted textured hair", title: "Braiding artistry", beforeImage: null },
-  { id: "curls", image: "/salon-images/natural-curls.jpg", alt: "Woman with full, defined natural curls", title: "Natural texture", beforeImage: null },
-  { id: "locs", image: "/salon-images/sculptural-locs.jpg", alt: "Woman with a sculptural loc updo", title: "Sculptural locs", beforeImage: null },
+  {
+    "id": "bohemian-braids",
+    "image": "/salon-images/bohemian-braids.webp",
+    "title": "Bohemian braids",
+    "alt": "Long highlighted braids with loose curls, viewed from the back",
+    "category": "Braids",
+    "beforeImage": null
+  },
+  {
+    "id": "braided-buns",
+    "image": "/salon-images/braided-buns.webp",
+    "title": "Braided buns",
+    "alt": "Overhead view of neatly sectioned braids styled into buns",
+    "category": "Braids",
+    "beforeImage": null
+  },
+  {
+    "id": "caramel-curl-wig",
+    "image": "/salon-images/caramel-curl-wig.webp",
+    "title": "Caramel curls",
+    "alt": "Front and back views of a long brown curly wig with caramel highlights",
+    "category": "Wigs",
+    "beforeImage": null
+  },
+  {
+    "id": "burgundy-wave-wig",
+    "image": "/salon-images/burgundy-wave-wig.webp",
+    "title": "Burgundy waves",
+    "alt": "Front and back views of a burgundy wig with soft waves",
+    "category": "Wigs",
+    "beforeImage": null
+  },
+  {
+    "id": "short-curl-wig",
+    "image": "/salon-images/short-curl-wig.webp",
+    "title": "Short curls",
+    "alt": "Front and back views of a short black curly wig",
+    "category": "Wigs",
+    "beforeImage": null
+  },
+  {
+    "id": "long-curl-wig",
+    "image": "/salon-images/long-curl-wig.webp",
+    "title": "Long defined curls",
+    "alt": "Long black curly wig with a centre part on a mannequin",
+    "category": "Wigs",
+    "beforeImage": null
+  },
+  {
+    "id": "hoop-earrings-pendant",
+    "image": "/salon-images/hoop-earrings-pendant.webp",
+    "title": "Hoops & pendant",
+    "alt": "Gold-tone hoop earrings and a matching circular pendant on a pink box",
+    "category": "Jewellery",
+    "beforeImage": null
+  },
+  {
+    "id": "bow-jewellery-set",
+    "image": "/salon-images/bow-jewellery-set.webp",
+    "title": "Bow jewellery set",
+    "alt": "Gold-tone chain necklace, bracelet and bow earrings displayed on a jewellery bust",
+    "category": "Jewellery",
+    "beforeImage": null
+  },
+  {
+    "id": "filigree-jewellery-set",
+    "image": "/salon-images/filigree-jewellery-set.webp",
+    "title": "Filigree jewellery set",
+    "alt": "Gold-tone filigree necklace, drop earrings and bracelet in a blue presentation box",
+    "category": "Jewellery",
+    "beforeImage": null
+  }
 ];

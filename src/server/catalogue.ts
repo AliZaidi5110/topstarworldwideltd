@@ -26,7 +26,8 @@ export async function stylists() {
 export async function gallery() {
   if(preview()) return hairGallery;
   await connection();
-  return db().galleryImage.findMany({where:{published:true}});
+  const published=await db().galleryImage.findMany({where:{published:true}});
+  return [...hairGallery,...published.filter(item=>!hairGallery.some(photo=>photo.image===item.image))];
 }
 export async function content() {
   const defaults = { headline:"",intro:"",testimonials:[] as {name:string;quote:string}[],rating:undefined as object|undefined,hoursSpecification:undefined as object[]|undefined };

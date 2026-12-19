@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { salon } from "@/lib/salon";
 import { metadata as pageMetadata } from "@/lib/seo";
 import { storeSettings } from "@/server/settings";
+import { PhotoGallery } from "@/components/photo-gallery";
 import { gallery, stylists } from "@/server/catalogue";
 export const pages = {
   about:["About Top Star","Meet the people behind Top Star and learn how we approach salon appointments."],
-  gallery:["Gallery","Explore hair, colour and beauty inspiration for your next visit."],
+  gallery:["Gallery","Discover braiding styles, wigs and jewellery at Top Star Beauty World."],
   contact:["Contact & hours","Get in touch about appointments, colour consultations or a shop order."],
   privacy:["Privacy policy","How Top Star handles information you share when booking, buying or getting in touch."],
   terms:["Terms of service","Terms for using the Top Star website, booking appointments and placing orders."],
@@ -40,5 +41,5 @@ async function Team() {
 }
 async function Gallery() {
  const items=await gallery();
- return <section><h2 className="mb-6">Looks and inspiration</h2><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><figure key={item.id} className="overflow-hidden rounded-card bg-white">{item.beforeImage&&<div className="relative aspect-square"><EditorialImage src={item.beforeImage} alt={"Before styling: "+item.alt}/></div>}<div className="relative aspect-square"><EditorialImage src={item.image} alt={item.alt}/></div><figcaption className="p-4">{item.alt}</figcaption></figure>)}</div>{items.length===0&&<p>Gallery images are coming soon.</p>}</section>;
+ return <PhotoGallery items={items} grouped/>;
 }
