@@ -14,7 +14,7 @@ async function request(path: string, body: FormData | Record<string, unknown>) {
     method: "POST",
     ...(body instanceof FormData ? { body } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  const result = await response.json();
+  const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Unable to save changes.");
   return result;
 }
@@ -60,12 +60,44 @@ export function ProductEditor({ categories, recordId, initial }: { categories: C
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [newCategory, setNewCategory] = useState(!categories.length);
   function update(fields: Partial<Product>) {
     setProduct(current => ({ ...current, ...fields }));
   }
   function updateVariant(index: number, fields: Partial<VariantForm>) {
     setProduct(current => ({ ...current, variants: current.variants.map((item, i) => i === index ? { ...item, ...fields } : item) }));
   }
+  async function uploadPictures(files: File[]) {
+    if (!files.length) return;
+    if (files.length > 8 - product.images.length) {
+      setMessage("Choose up to " + (8 - product.images.length) + " more photos.");
+      return;
+    }
+    if (files.some(file => file.size > 4_000_000)) {
+      setMessage("Each photo must be 4 MB or smaller.");
+      return;
+    }
+    setUploading(true);
+    setMessage("");
+    const failed: string[] = [];
+    try {
+      for (const file of files) {
+        const form = new FormData();
+        form.set("image", file);
+        try {
+          const { url } = await request("product-images", form);
+          if (typeof url !== "string") throw new Error("No image was returned.");
+          setProduct(current => ({ ...current, images: [...current.images, url] }));
+        } catch (error) {
+          failed.push(file.name + " (" + (error instanceof Error ? error.message : "Upload failed") + ")");
+        }
+      }
+      if (failed.length) setMessage("Could not upload: " + failed.join(", "));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   return <details className="rounded-card border border-black/15 bg-white p-4">
     <summary className="cursor-pointer font-semibold">{recordId ? "Edit product" : "Add product"}</summary>
     <form className="mt-3 stack" onSubmit={async event => {
@@ -74,7 +106,7 @@ export function ProductEditor({ categories, recordId, initial }: { categories: C
       setMessage("");
       const slug = product.slug || product.name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 100).replace(/^-|-$/g, "");
       try {
-        await request("products", { action: "save", recordId, data: { ...product, slug, categoryId: categories.find(item => item.name === product.category)?.id, variants: product.variants.map(item => ({ ...item, price: Math.round(Number(item.price) * 100) })) } });
+        await request("products", { action: "save", recordId, data: { ...product, slug, categoryId: categories.find(item => item.name.toLowerCase() === product.category.trim().toLowerCase())?.id, variants: product.variants.map(item => ({ ...item, price: Math.round(Number(item.price) * 100) })) } });
         window.location.reload();
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "Unable to save product.");
@@ -82,38 +114,37 @@ export function ProductEditor({ categories, recordId, initial }: { categories: C
       }
     }}>
       <label>Product name<input required maxLength={200} value={product.name} onChange={event => update({ name: event.target.value })} /></label>
-      <label>Product URL slug<input maxLength={100} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="Generated from product name" value={product.slug} onChange={event => update({ slug: event.target.value })} /></label>
-      <label>Category<select required value={product.category} onChange={event => update({ category: event.target.value })}>
-        <option value="">Select a category</option>
-        {categories.map(category => <option key={category.id}>{category.name}</option>)}
-      </select></label>
-      {!categories.length && <p>Create a category above before adding a product.</p>}
+      {recordId && <label>Product URL slug<input maxLength={100} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={product.slug} onChange={event => update({ slug: event.target.value })} /></label>}
+      {newCategory
+        ? <label>New category name<input required maxLength={200} value={product.category} onChange={event => update({ category: event.target.value })} /></label>
+        : <label>Category<select required value={product.category} onChange={event => update({ category: event.target.value })}>
+          <option value="">Select a category</option>
+          {categories.map(category => <option key={category.id}>{category.name}</option>)}
+        </select></label>}
+      {categories.length > 0 && <button type="button" className="under justify-self-start" onClick={() => {
+        setNewCategory(!newCategory);
+        update({ category: "" });
+      }}>{newCategory ? "Choose an existing category" : "Create a new category"}</button>}
       <label>Description<textarea required minLength={8} maxLength={2500} value={product.description} onChange={event => update({ description: event.target.value })} /></label>
       <fieldset className="stack">
         <legend className="font-semibold">Product pictures</legend>
-        <p>Upload up to eight JPEG, PNG or WebP pictures, up to 4 MB each. The first picture appears in the shop listing.</p>
-        {product.images.map((url, index) => <div key={index} className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={"Product picture " + (index + 1)} className="h-16 w-16 rounded object-cover" />
-          <button type="button" className="under" onClick={() => update({ images: product.images.filter((_, i) => i !== index) })}>Remove picture {index + 1}</button>
-        </div>)}
-        <label>Upload picture<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || pending || product.images.length >= 8} onChange={async event => {
-          const file = event.currentTarget.files?.[0];
+        <p>Select up to eight JPEG, PNG or WebP photos, up to 4 MB each. The cover photo appears in the shop listing.</p>
+        {product.images.length > 0 && <ul className="grid gap-3 sm:grid-cols-2">
+          {product.images.map((url, index) => <li key={url + index} className="flex items-center gap-3 rounded border border-black/15 p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={"Product photo " + (index + 1)} className="size-16 rounded object-cover" />
+            <div className="grid justify-items-start gap-1 text-sm">
+              {index === 0 ? <span className="font-semibold">Cover photo</span> : <button type="button" className="under" disabled={uploading || pending} onClick={() => update({ images: [url, ...product.images.filter((_, i) => i !== index)] })}>Make photo {index + 1} the cover</button>}
+              <button type="button" className="under" disabled={uploading || pending} onClick={() => update({ images: product.images.filter((_, i) => i !== index) })}>Remove photo {index + 1}</button>
+            </div>
+          </li>)}
+        </ul>}
+        <label>Upload product photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading || pending || product.images.length >= 8} onChange={event => {
+          const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
-          if (!file) return;
-          if (file.size > 4_000_000) { setMessage("Choose an image smaller than 4 MB."); return; }
-          const form = new FormData();
-          form.set("image", file);
-          setUploading(true);
-          setMessage("");
-          try {
-            const { url } = await request("product-images", form);
-            setProduct(current => ({ ...current, images: [...current.images, url] }));
-          } catch (error) {
-            setMessage(error instanceof Error ? error.message : "Unable to upload picture.");
-          } finally { setUploading(false); }
+          void uploadPictures(files);
         }} /></label>
-        {uploading && <p role="status">Uploading picture…</p>}
+        {uploading && <p role="status">Uploading photos…</p>}
       </fieldset>
       <fieldset className="stack">
         <legend className="font-semibold">Prices and inventory</legend>
@@ -131,7 +162,7 @@ export function ProductEditor({ categories, recordId, initial }: { categories: C
       </fieldset>
       <label>Publish in shop<input type="checkbox" checked={product.active} onChange={event => update({ active: event.target.checked })} /></label>
       {message && <p role="alert">{message}</p>}
-      <Button disabled={pending || uploading || !categories.length || !product.images.length}>Save product</Button>
+      <Button disabled={pending || uploading || !product.images.length}>{pending ? "Saving…" : product.active ? "Save and publish" : "Save as hidden"}</Button>
     </form>
   </details>;
 }
